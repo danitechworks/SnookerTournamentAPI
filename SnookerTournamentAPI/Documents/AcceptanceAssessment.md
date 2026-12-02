@@ -1,0 +1,42 @@
+
+# Acceptansbedömning – Snooker Tournament API
+
+**Författare:** Dannell Bayer
+**Datum:** 
+
+## 1. Syfte
+
+Syftet med acceptansbedömningen är att utvärdera om Snooker Tournament API uppfyller de krav som anges i kravspecifikationen. Bedömningen baseras på resultaten från genomförda enhetstester och integrationstester.
+
+## 2. Bedömningskriterier
+
+Varje krav bedöms enligt följande:
+
+- **Godkänt:** Kravet är uppfyllt och verifierat genom testning.
+- **Ej godkänt:** Kravet är inte helt uppfyllt.
+- **Ej bedömt:** Testning och bedömning har ännu inte genomförts.
+
+## 3. Kravuppfyllelse
+
+| Krav | Beskrivning | Resultat | Test-ID | Kommentar |
+|---|---|---|---|---|
+| KRAV-01 | Registrera spelare | Ej bedömt | UT-001–UT-005 | |
+| KRAV-02 | Visa spelare | Ej bedömt | UT-006–UT-008 | |
+| KRAV-03 | Anmälan till turnering | Ej bedömt | UT-009–UT-011 | |
+| KRAV-04 | Dubbelanmälan | Ej bedömt | UT-012 | |
+| KRAV-05 | Maximalt antal deltagare | Ej bedömt | UT-013–UT-014 | |
+| KRAV-06 | Visa deltagare | Ej bedömt | UT-015–UT-016 | |
+| KRAV-07 | Lottning | Ej bedömt | UT-017–UT-022 | |
+| KRAV-VG01 | Notifiering vid anmälan | Ej bedömt | UT-023–UT-025 | |
+
+## 4. Testresultat
+
+| Testtyp | Antal testfall | Godkända | Underkända |
+|---|---|---|---|
+| Enhetstester | | | |
+| Integrationstester | | | |
+| Totalt | | | |
+
+## 5. Sammanfattande bedömning
+
+Den slutliga acceptansbedömningen genomförs när implementationen och samtliga tester är färdiga.

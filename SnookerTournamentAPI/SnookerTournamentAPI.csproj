@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Documents\Images\" />
+    <Folder Include="Documents\images\" />
   </ItemGroup>
 
 </Project>
