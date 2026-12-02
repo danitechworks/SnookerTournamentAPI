@@ -24,6 +24,14 @@ The purpose of this test plan is to ensure that the Snooker Tournament API funct
 - TournamentService: tournament registration, participants and draw (KRAV-03 – KRAV-07)
 - PlayersController and TournamentsController: tested through the API in integration tests
 
+### Existing and New Functionality
+- **Existing functionality:** KRAV-02, KRAV-03, KRAV-06
+- **New functionality (implemented with TDD):** KRAV-01 validation, KRAV-04, KRAV-05, KRAV-07
+
+### Interpretations and Decisions
+- KRAV-01 is interpreted as FirstName, LastName and Email being required.
+- A nonexistent tournament in KRAV-06 returns 404 instead of an empty list.
+
 ## 3. Test Levels 
 
 ### Unit Testing
@@ -37,23 +45,19 @@ Red–Green–Refactor will be applied when implementing new business rules. Fir
 
 ## 4. Test Environment
 
-<!--
-- Which development and testing tools will be used?
-- Which frameworks and databases will be used?
-- How will the integration test environment be isolated?
--->
+Integration tests will use a separate test database, SnookerMatchDbTest, which is created and destroyed for each test run. The test database is isolated from the production database, SnookerMatchDb, to ensure that tests do not affect production data.
 
 | Component | Tool / Technology |
 |---|---|
-| Development environment | |
-| Application framework | |
-| Unit testing framework | |
-| Mocking framework | |
-| Integration testing framework | |
-| Application database | |
-| Test database | |
-| Manual API testing | |
-| Version control | |
+| Development environment | Visual Studio 2022 |
+| Application framework | .NET 8.0 |
+| Unit testing framework | xUnit |
+| Mocking framework | Moq |
+| Integration testing framework | xUnit, WebApplicationFactory, HttpClient |
+| Application database | SQL Server |
+| Test database | SQL Server Express |
+| Manual API testing | Swagger /Postman |
+| Version control | Git |
 
 ## 5. Test Cases
 
@@ -83,6 +87,9 @@ Red–Green–Refactor will be applied when implementing new business rules. Fir
 | UT-020 | KRAV-07 | Draw with 7 registered players (too few and odd) | TournamentService.DrawMatchesAsync throws InvalidOperationException |
 | UT-021 | KRAV-07 | Draw with 9 registered players (odd)| TournamentService.DrawMatchesAsync throws InvalidOperationException |
 | UT-022 | KRAV-07 | Each player appears in draw| Every registered player appears exactly once across all matches |
+| UT-023 | KRAV-VG01 |  |  |
+| UT-024 | KRAV-VG01 |  |  |
+| UT-025 | KRAV-VG01 |  |  |
 
 
 ### Integration Test Cases
@@ -100,22 +107,20 @@ Red–Green–Refactor will be applied when implementing new business rules. Fir
 
 ## 7. Risks
 Risks are potential problems that could affect the quality of the system or the reliability of the tests. The following table lists identified risks and their mitigation strategies.
-<!--
-- What could affect the reliability of the tests?
-- What potential problems could affect system quality?
-- How can these risks be reduced?
--->
 
 | Risk ID | Description | Mitigation |
 |---|---|---|
-| R-001 | | |
-| R-002 | | |
+| R-001 | Test data might not be representative of real-world scenarios | Use a diverse set of test data that reflects various use cases |
+| R-002 | Random tournament draws cause unreliable test results | Verify draw rules independently of the specific player order 
+| R-003 | External dependencies affect unit test results | Isolate dependencies using Moq |
 
 ## 8. Acceptance Criteria
-Acceptance criteria are the conditions that must be met for the system to be accepted by the stakeholders. The following table lists the acceptance criteria for the Snooker Tournament API.
-<!--
-- What conditions must be met before the system is accepted?
-- Which functional requirements must be fulfilled?
-- What conditions must the automated tests satisfy?
-- Include the VG requirement if applicable.
--->
+The system will be considered accepted when:
+
+- All requirements KRAV-01–KRAV-07 are fulfilled.
+- KRAV-VG01 is fulfilled.
+- All automated unit and integration tests pass.
+- Tests are independent and repeatable.
+- Integration tests use an isolated test database.
+- The application can be started and tested without code modifications.
+- New business rules have been implemented using TDD.
