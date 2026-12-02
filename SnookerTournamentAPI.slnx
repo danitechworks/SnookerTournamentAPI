@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="SnookerTournamentAPI.IntegrationTests/SnookerTournamentAPI.IntegrationTests.csproj" Id="34bf82f3-be56-48c5-a37c-c9319f07cf9c" />
+  <Project Path="SnookerTournamentAPI.UnitTests/SnookerTournamentAPI.UnitTests.csproj" Id="4a825214-402e-44f6-8d39-ca3c290d905c" />
   <Project Path="SnookerTournamentAPI/SnookerTournamentAPI.csproj" />
 </Solution>
