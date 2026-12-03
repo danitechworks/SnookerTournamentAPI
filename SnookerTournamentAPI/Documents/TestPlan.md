@@ -13,6 +13,7 @@ The purpose of this test plan is to ensure that the Snooker Tournament API funct
 - Player registration and retrieval
 - Tournament registration, participants and draw
 - API endpoints for players and tournaments
+- Registration confirmation notifications (KRAV-VG01)
 
 ### Out of Scope
 - Performance testing
@@ -45,7 +46,7 @@ Red–Green–Refactor will be applied when implementing new business rules. Fir
 
 ## 4. Test Environment
 
-Integration tests will use a separate test database, SnookerMatchDbTest, which is created and destroyed for each test run. The test database is isolated from the production database, SnookerMatchDb, to ensure that tests do not affect production data.
+Integration tests will use a separate test database, SQLite in-memory, which is created and destroyed for each test run. The test database is isolated from the production database, SnookerMatchDb, to ensure that tests do not affect production data.
 
 | Component | Tool / Technology |
 |---|---|
@@ -55,7 +56,7 @@ Integration tests will use a separate test database, SnookerMatchDbTest, which i
 | Mocking framework | Moq |
 | Integration testing framework | xUnit, WebApplicationFactory, HttpClient |
 | Application database | SQL Server |
-| Test database | SQL Server Express |
+| Test database | SQLite in-memory |
 | Manual API testing | Swagger /Postman |
 | Version control | Git |
 
@@ -87,9 +88,9 @@ Integration tests will use a separate test database, SnookerMatchDbTest, which i
 | UT-020 | KRAV-07 | Draw with 7 registered players (too few and odd) | TournamentService.DrawMatchesAsync throws InvalidOperationException |
 | UT-021 | KRAV-07 | Draw with 9 registered players (odd)| TournamentService.DrawMatchesAsync throws InvalidOperationException |
 | UT-022 | KRAV-07 | Each player appears in draw| Every registered player appears exactly once across all matches |
-| UT-023 | KRAV-VG01 |  |  |
-| UT-024 | KRAV-VG01 |  |  |
-| UT-025 | KRAV-VG01 |  |  |
+| UT-023 | KRAV-VG01 | 	Successfully register a player for a tournament | INotificationService.SendRegistrationConfirmationAsync is called exactly once with the registered player |
+| UT-024 | KRAV-VG01 | Attempt to register a player who is already registered for the same tournament | INotificationService.SendRegistrationConfirmationAsync is never called |
+| UT-025 | KRAV-VG01 | Attempt to register a new player for a tournament with 16 registered players | INotificationService.SendRegistrationConfirmationAsync is never called |
 
 
 ### Integration Test Cases
@@ -97,7 +98,11 @@ Integration tests will use a separate test database, SnookerMatchDbTest, which i
 | Test ID | Requirement | Description | Expected Result |
 |---|---|---|---|
 | IT-001 | KRAV-02 | Retrieve all players when the test database contains no players | GET /api/players returns HTTP 200 OK with an empty JSON array (`[]`). |
-| IT-002 | | | |
+| IT-002 | KRAV-02 | Retrieve a specific player by ID when the test database contains two players | GET /api/players{id} returns HTTP 200 OK with correct player and ID |
+| IT-003 | KRAV-01 | Register a new player through the API and retrieve the saved player | GET /api/players{id} returns HTTP 200 OK with the submitted first name, last name, and email |
+| IT-004 | KRAV-03, KRAV-06 | Register an existing player for a tournament and retrieve its participants | POST /api/tournaments/{tournamentId}/registrations succeeds, and GET /api/tournaments/{tournamentId}/players returns HTTP 200 OK with the registered player in the participant list |
+| IT-005 | KRAV-03 | Attempt to register a nonexistent player for an existing tournament with no participants | POST /api/tournaments/{tournamentId}/registrations returns HTTP 404 Not Found, and GET /api/tournaments/{tournamentId}/players returns an empty list |
+| IT-006 | KRAV-VG01 | 	Successfully register a player through the API with a recording test notifier | The registration request succeeds, and the test notifier records exactly one confirmation for the registered player |
 
 ## 6. Test Data
 - Unit tests create their own objects in the Arrange step. Helper methods are used to create lists of players. No database is used.
