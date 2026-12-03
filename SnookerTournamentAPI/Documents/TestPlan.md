@@ -96,7 +96,7 @@ Integration tests will use a separate test database, SnookerMatchDbTest, which i
 
 | Test ID | Requirement | Description | Expected Result |
 |---|---|---|---|
-| IT-001 | | | | 
+| IT-001 | KRAV-02 | Retrieve all players when the test database contains no players | GET /api/players returns HTTP 200 OK with an empty JSON array (`[]`). |
 | IT-002 | | | |
 
 ## 6. Test Data
