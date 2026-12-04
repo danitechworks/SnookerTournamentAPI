@@ -20,14 +20,14 @@ Varje krav bedöms enligt följande:
 
 | Krav | Beskrivning | Resultat | Test-ID | Kommentar |
 |---|---|---|---|---|
-| KRAV-01 | Registrera spelare | Ej bedömt | UT-001–UT-005 | |
-| KRAV-02 | Visa spelare | Ej bedömt | UT-006–UT-008 | |
-| KRAV-03 | Anmälan till turnering | Godkänt | UT-009–UT-011 | | alla hade existing functionality and passed/ positive cases
+| KRAV-01 | Registrera spelare | Ej bedömt | UT-001–UT-005, IT-003, IT-007 | IT-007 verifierar åtgärden för [BUG-1](BugReport.md). |
+| KRAV-02 | Visa spelare | Ej bedömt | UT-006–UT-008, IT-001–IT-002 | IT-001 är godkänt och verifierar att API:et returnerar en tom lista när databasen är tom. |
+| KRAV-03 | Anmälan till turnering | Delvis verifierat | UT-009–UT-011, IT-004–IT-005 | Samtliga tre enhetstester för den befintliga funktionaliteten är godkända. Integrationstesterna återstår. |
 | KRAV-04 | Dubbelanmälan | Ej bedömt | UT-012 | |
 | KRAV-05 | Maximalt antal deltagare | Ej bedömt | UT-013–UT-014 | |
-| KRAV-06 | Visa deltagare | Ej bedömt | UT-015–UT-016 | |
+| KRAV-06 | Visa deltagare | Ej bedömt | UT-015–UT-016, IT-004 | |
 | KRAV-07 | Lottning | Ej bedömt | UT-017–UT-022 | |
-| KRAV-VG01 | Notifiering vid anmälan | Ej bedömt | UT-023–UT-025 | |
+| KRAV-VG01 | Notifiering vid anmälan | Ej bedömt | UT-023–UT-025, IT-006 | |
 
 ## 4. Testresultat
 
