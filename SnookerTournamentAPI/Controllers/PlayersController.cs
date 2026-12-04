@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SnookerTournamentAPI.Data;
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Services;
+using SnookerTournamentAPI.DTOs;
 
 namespace SnookerTournamentAPI.Controllers
 {
@@ -37,8 +38,15 @@ namespace SnookerTournamentAPI.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(Player player)
+        public async Task<IActionResult> Create(CreatePlayerRequestDTO createPlayerRequest)
         {
+            var player = new Player
+            {
+                FirstName = createPlayerRequest.FirstName,
+                LastName = createPlayerRequest.LastName,
+                Email = createPlayerRequest.Email
+            };
+
             var createdPlayer = await _playerService.CreateAsync(player);
                         
             return CreatedAtAction(nameof(GetById), new { id = createdPlayer.Id }, createdPlayer);
