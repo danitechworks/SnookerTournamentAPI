@@ -22,7 +22,7 @@ Varje krav bedöms enligt följande:
 |---|---|---|---|---|
 | KRAV-01 | Registrera spelare | Ej bedömt | UT-001–UT-005 | |
 | KRAV-02 | Visa spelare | Ej bedömt | UT-006–UT-008 | |
-| KRAV-03 | Anmälan till turnering | Godkänt | UT-009–UT-011 | | alla hade existing functionality and passed/ positive cases
+| KRAV-03 | Anmälan till turnering | Godkänt | UT-009–UT-011 | alla hade existing functionality and passed |  
 | KRAV-04 | Dubbelanmälan | Ej bedömt | UT-012 | |
 | KRAV-05 | Maximalt antal deltagare | Ej bedömt | UT-013–UT-014 | |
 | KRAV-06 | Visa deltagare | Ej bedömt | UT-015–UT-016 | |
