@@ -93,7 +93,7 @@ namespace SnookerTournamentAPI.UnitTests
 
         // | UT-006 | KRAV-02 | Retrieve all players | PlayerService.GetAllAsync returns a list of all players |
         [Fact]
-        public async Task GetAllAsync_ShouldReturnAllPlayers()
+        public async Task GetAllAsync_ShouldReturnAllPlayers_WhenRetrievingAllPlayers()
         {
             // Arrange
             var player1 = new Player
@@ -128,6 +128,35 @@ namespace SnookerTournamentAPI.UnitTests
             Assert.Equal(2, result.Count);
             Assert.Contains(result, player => player.Id == player1.Id);
             Assert.Contains(result, player => player.Id == player2.Id);
+        }
+
+        // | UT-007 | KRAV-02 | Retrieve a player by ID | PlayerService.GetByIdAsync returns the correct player object |
+        [Fact]
+        public async Task GetByIdAsync_ShouldReturnCorrectPlayer_WhenRetrievedById()
+        {
+            // Arrange
+            var id = 10;
+            var player = new Player
+            {
+                Id = id,
+                FirstName = "Test",
+                LastName = "Player",
+                Email = "test@example.com"
+            };
+
+            var playerMockRepository = new Mock<IPlayerRepository>();
+            playerMockRepository
+                .Setup(repo => repo.GetByIdAsync(id))
+                .ReturnsAsync(player);
+
+            var playerService = new PlayerService(
+                playerMockRepository.Object);
+
+            // Act
+            var result = await playerService.GetByIdAsync(id);
+
+            // Assert
+            Assert.Same(player, result);
         }
     }
 }
