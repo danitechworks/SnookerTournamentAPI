@@ -77,6 +77,31 @@ namespace SnookerTournamentAPI.IntegrationTests
             Assert.Equal(request.Email, retrievedPlayer.Email);
         }
 
+        // | IT-008 | KRAV-01 | Attempt to register a new player without a first name, last name, or email (one missing field per request) | POST /api/players returns HTTP 400 Bad Request |
+        [Theory]
+        [InlineData(null, "Player", "test@example.com")]
+        [InlineData("Test", null, "test@example.com")]
+        [InlineData("Test", "Player", null)]
+        public async Task CreatePlayer_ShouldReturnBadRequest_WhenMissingRequiredField(string firstName, string lastName, string email)
+        {
+            // Arrange
+            await _factory.ResetDatabaseAsync();
+            var client = _factory.CreateClient();
+
+            var request = new CreatePlayerRequestDTO
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email
+            };
+
+            // Act
+            var response = await client.PostAsJsonAsync("/api/players", request);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
         // | IT-001 | KRAV-02 | Retrieve all players when the test database contains no players | GET /api/players returns HTTP 200 OK with an empty JSON array (`[]`). |
         [Fact]
         public async Task GetPlayers_ShouldReturnEmptyList_WhenDatabaseIsEmpty()
