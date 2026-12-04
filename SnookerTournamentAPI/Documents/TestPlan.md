@@ -104,6 +104,8 @@ Integration tests will use a separate test database, SQLite in-memory, which is 
 | IT-005 | KRAV-03 | Attempt to register a nonexistent player for an existing tournament with no participants | POST /api/tournaments/{tournamentId}/registrations returns HTTP 404 Not Found, and GET /api/tournaments/{tournamentId}/players returns an empty list |
 | IT-006 | KRAV-VG01 | 	Successfully register a player through the API with a recording test notifier | The registration request succeeds, and the test notifier records exactly one confirmation for the registered player |
 | IT-007 | KRAV-01 | Register a new player with a client-supplied ID | POST /api/players returns HTTP 201 Created with a database-generated ID instead of the client-supplied ID. |
+| IT-008 | KRAV-01 | Attempt to register a new player without a first name, last name, or email (one missing field per request) | POST /api/players returns HTTP 400 Bad Request |
+
 
 ## 6. Test Data
 - Unit tests create their own objects in the Arrange step. Helper methods are used to create lists of players. No database is used.
