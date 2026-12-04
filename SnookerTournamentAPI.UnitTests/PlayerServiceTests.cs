@@ -90,5 +90,94 @@ namespace SnookerTournamentAPI.UnitTests
             // Act & Assert
             await Assert.ThrowsAsync<ArgumentException>(() => playerService.CreateAsync(player));
         }
+
+        // | UT-006 | KRAV-02 | Retrieve all players | PlayerService.GetAllAsync returns a list of all players |
+        [Fact]
+        public async Task GetAllAsync_ShouldReturnAllPlayers_WhenRetrievingAllPlayers()
+        {
+            // Arrange
+            var player1 = new Player
+            {
+                Id = 1,
+                FirstName = "Test",
+                LastName = "Player1",
+                Email = "test1@example.com"
+            };
+
+            var player2 = new Player
+            {
+                Id = 2,
+                FirstName = "Test",
+                LastName = "Player2",
+                Email = "test2@example.com"
+            };
+
+            var playerMockRepository = new Mock<IPlayerRepository>();
+            playerMockRepository
+                .Setup(repo => repo.GetAllAsync())
+                .ReturnsAsync(new List<Player> { player1, player2 });
+
+            var playerService = new PlayerService(
+                playerMockRepository.Object);
+
+            // Act
+            var result = await playerService.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(2, result.Count);
+            Assert.Contains(result, player => player.Id == player1.Id);
+            Assert.Contains(result, player => player.Id == player2.Id);
+        }
+
+        // | UT-007 | KRAV-02 | Retrieve a player by ID | PlayerService.GetByIdAsync returns the correct player object |
+        [Fact]
+        public async Task GetByIdAsync_ShouldReturnCorrectPlayer_WhenRetrievedById()
+        {
+            // Arrange
+            var id = 10;
+            var player = new Player
+            {
+                Id = id,
+                FirstName = "Test",
+                LastName = "Player",
+                Email = "test@example.com"
+            };
+
+            var playerMockRepository = new Mock<IPlayerRepository>();
+            playerMockRepository
+                .Setup(repo => repo.GetByIdAsync(id))
+                .ReturnsAsync(player);
+
+            var playerService = new PlayerService(
+                playerMockRepository.Object);
+
+            // Act
+            var result = await playerService.GetByIdAsync(id);
+
+            // Assert
+            Assert.Same(player, result);
+        }
+
+        // | UT-008 | KRAV-02 | Retrieve a player by nonexistent ID | PlayerService.GetByIdAsync returns null |
+        [Fact]
+        public async Task GetByIdAsync_ShouldReturnNull_WhenPlayerIdDoesNotExist()
+        {
+            // Arrange
+            var id = 10;
+            var playerMockRepository = new Mock<IPlayerRepository>();
+            playerMockRepository
+                .Setup(repo => repo.GetByIdAsync(id))
+                .ReturnsAsync((Player?)null);
+
+            var playerService = new PlayerService(
+                playerMockRepository.Object);
+
+            // Act
+            var result = await playerService.GetByIdAsync(id);
+
+            // Assert
+            Assert.Null(result);
+        }
     }
 }

@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Win32;
+using SnookerTournamentAPI.DTOs;
 using SnookerTournamentAPI.Models;
+using System.ComponentModel;
 using System.Net;
 using System.Net.Http.Json;
-using SnookerTournamentAPI.DTOs;
 
 namespace SnookerTournamentAPI.IntegrationTests
 {
@@ -119,6 +120,53 @@ namespace SnookerTournamentAPI.IntegrationTests
             var players = await response.Content.ReadFromJsonAsync<List<Player>>();
             Assert.NotNull(players);
             Assert.Empty(players);
+        }
+
+        // | IT-002 | KRAV-02 | Retrieve a specific player by ID when the test database contains two players | GET / api / players/{id} returns HTTP 200 OK with correct player and ID |
+        [Fact]
+        public async Task GetPlayerById_ShouldReturnCorrectPlayer_WhenDatabaseContainsTwoPlayers()
+        {
+            // Arrange
+            await _factory.ResetDatabaseAsync();
+            var client = _factory.CreateClient();
+
+            var player1 = new CreatePlayerRequestDTO
+            {
+                FirstName = "Test",
+                LastName = "Player1",
+                Email = "test1@example.com"
+            };
+
+            var player2 = new CreatePlayerRequestDTO
+            {
+                FirstName = "Test",
+                LastName = "Player2",
+                Email = "test2@example.com"
+            };
+
+            var firstPost = await client.PostAsJsonAsync("/api/players", player1);
+            Assert.Equal(HttpStatusCode.Created, firstPost.StatusCode);
+
+            var savedPlayer1 = await firstPost.Content.ReadFromJsonAsync<Player>();
+
+            var secondPost = await client.PostAsJsonAsync("/api/players", player2);
+            Assert.Equal(HttpStatusCode.Created, secondPost.StatusCode);
+
+            var savedPlayer2 = await secondPost.Content.ReadFromJsonAsync<Player>();
+            Assert.NotNull(savedPlayer2);
+
+            // Act
+            var response = await client.GetAsync($"/api/players/{savedPlayer2.Id}");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+            var retrievedPlayer = await response.Content.ReadFromJsonAsync<Player>();
+            Assert.NotNull(retrievedPlayer);
+            Assert.Equal(savedPlayer2.Id, retrievedPlayer.Id);
+            Assert.Equal(savedPlayer2.Email, retrievedPlayer.Email);
+            Assert.Equal(savedPlayer2.FirstName, retrievedPlayer.FirstName);
+            Assert.Equal(savedPlayer2.LastName, retrievedPlayer.LastName);
         }
     }
 }
