@@ -158,5 +158,26 @@ namespace SnookerTournamentAPI.UnitTests
             // Assert
             Assert.Same(player, result);
         }
+
+        // | UT-008 | KRAV-02 | Retrieve a player by nonexistent ID | PlayerService.GetByIdAsync returns null |
+        [Fact]
+        public async Task GetByIdAsync_ShouldReturnNull_WhenPlayerIdDoesNotExist()
+        {
+            // Arrange
+            var id = 10;
+            var playerMockRepository = new Mock<IPlayerRepository>();
+            playerMockRepository
+                .Setup(repo => repo.GetByIdAsync(id))
+                .ReturnsAsync((Player?)null);
+
+            var playerService = new PlayerService(
+                playerMockRepository.Object);
+
+            // Act
+            var result = await playerService.GetByIdAsync(id);
+
+            // Assert
+            Assert.Null(result);
+        }
     }
 }
