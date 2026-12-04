@@ -20,8 +20,8 @@ Varje krav bedöms enligt följande:
 
 | Krav | Beskrivning | Resultat | Test-ID | Kommentar |
 |---|---|---|---|---|
-| KRAV-01 | Registrera spelare | Godkänt | UT-001–UT-005, IT-003, IT-007 | Spelare kan registreras och sparas i databasen. Dubbletter av e-postadresser och saknade obligatoriska uppgifter nekas. IT-007 verifierar att ID genereras av databasen samt åtgärden för [BUG-1](BugReport.md). |
-| KRAV-02 | Visa spelare | Ej bedömt | UT-006–UT-008, IT-001–IT-002 | IT-001 är godkänt och verifierar att API:et returnerar en tom lista när databasen är tom. |
+| KRAV-01 | Registrera spelare | Godkänt | UT-001–UT-005, IT-003, IT-007, IT-008 | Spelare kan registreras och sparas i databasen. Dubbletter av e-postadresser och saknade obligatoriska uppgifter nekas. IT-007 verifierar att ID genereras av databasen samt åtgärden för [BUG-1](BugReport.md). |
+| KRAV-02 | Visa spelare | Godkänt | UT-006–UT-008, IT-001, IT-002 | Samtliga registrerade spelare kan hämtas och en specifik spelare kan hämtas utifrån ID. Ett obefintligt ID returnerar null i servicelagret. Integrationstesterna verifierar att API:et returnerar korrekt spelarinformation samt en tom lista när databasen saknar spelare. |
 | KRAV-03 | Anmälan till turnering | Delvis verifierat | UT-009–UT-011, IT-004–IT-005 | Samtliga tre enhetstester för den befintliga funktionaliteten är godkända. Integrationstesterna återstår. |
 | KRAV-04 | Dubbelanmälan | Ej bedömt | UT-012 | |
 | KRAV-05 | Maximalt antal deltagare | Ej bedömt | UT-013–UT-014 | |
