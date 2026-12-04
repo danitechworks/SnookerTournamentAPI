@@ -98,7 +98,7 @@ Integration tests will use a separate test database, SQLite in-memory, which is 
 | Test ID | Requirement | Description | Expected Result |
 |---|---|---|---|
 | IT-001 | KRAV-02 | Retrieve all players when the test database contains no players | GET /api/players returns HTTP 200 OK with an empty JSON array (`[]`). |
-| IT-002 | KRAV-02 | Retrieve a specific player by ID when the test database contains two players | GET /api/players{id} returns HTTP 200 OK with correct player and ID |
+| IT-002 | KRAV-02 | Retrieve a specific player by ID when the test database contains two players | GET /api/players/{id} returns HTTP 200 OK with correct player and ID |
 | IT-003 | KRAV-01 | Register a new player through the API and retrieve the saved player | GET /api/players{id} returns HTTP 200 OK with the submitted first name, last name, and email |
 | IT-004 | KRAV-03, KRAV-06 | Register an existing player for a tournament and retrieve its participants | POST /api/tournaments/{tournamentId}/registrations succeeds, and GET /api/tournaments/{tournamentId}/players returns HTTP 200 OK with the registered player in the participant list |
 | IT-005 | KRAV-03 | Attempt to register a nonexistent player for an existing tournament with no participants | POST /api/tournaments/{tournamentId}/registrations returns HTTP 404 Not Found, and GET /api/tournaments/{tournamentId}/players returns an empty list |
