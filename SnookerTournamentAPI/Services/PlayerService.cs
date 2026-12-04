@@ -33,7 +33,12 @@ namespace SnookerTournamentAPI.Services
             if (await _repository.EmailExistsAsync(player.Email))
             {
                 throw new DuplicateEmailException(player.Email);
-            }            
+            }
+            
+            if (player.FirstName == null || player.LastName == null || player.Email == null)
+            {
+                throw new ArgumentException("First name, last name, and email are required.");
+            }
 
             await _repository.AddAsync(player);
 
