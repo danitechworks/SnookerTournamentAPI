@@ -44,16 +44,15 @@ namespace SnookerTournamentAPI.UnitTests
             // Arrange
             var player = new Player
             {
-                Id = 1,
                 FirstName = "Test",
-                LastName = "Player",
-                Email = "test@example.com"
+                LastName = "Player1",
+                Email = "testduplicateEmail@example.com"
             };
 
             var playerMockRepository = new Mock<IPlayerRepository>();
             playerMockRepository
-                .Setup(repo => repo.AddAsync(player))
-                .Returns(Task.CompletedTask);
+                .Setup(repo => repo.EmailExistsAsync(player.Email))
+                .ReturnsAsync(true);
 
             var playerService = new PlayerService(
                 playerMockRepository.Object);
