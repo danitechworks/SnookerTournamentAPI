@@ -2,6 +2,7 @@
 using SnookerTournamentAPI.Data;
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
+using SnookerTournamentAPI.Exceptions;
 
 namespace SnookerTournamentAPI.Services
 {
@@ -29,6 +30,15 @@ namespace SnookerTournamentAPI.Services
             // TODO KRAV-01:
             // Förhindra registrering av samma e-postadress.
             // Hantera även misslyckad registrering på lämpligt sätt.
+            if (await _repository.EmailExistsAsync(player.Email))
+            {
+                throw new DuplicateEmailException(player.Email);
+            }
+            
+            if (player.FirstName == null || player.LastName == null || player.Email == null)
+            {
+                throw new ArgumentException("First name, last name, and email are required.");
+            }
 
             await _repository.AddAsync(player);
 
