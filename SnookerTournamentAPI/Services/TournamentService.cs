@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using SnookerTournamentAPI.Data;
-using SnookerTournamentAPI.Models;
+﻿using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 
 namespace SnookerTournamentAPI.Services

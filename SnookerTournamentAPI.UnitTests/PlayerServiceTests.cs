@@ -1,10 +1,8 @@
-﻿using Microsoft.Win32;
-using Moq;
+﻿using Moq;
 using SnookerTournamentAPI.Exceptions;
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 using SnookerTournamentAPI.Services;
-using System.Numerics;
 
 namespace SnookerTournamentAPI.UnitTests
 {
@@ -179,5 +177,7 @@ namespace SnookerTournamentAPI.UnitTests
             // Assert
             Assert.Null(result);
         }
+
+
     }
 }
