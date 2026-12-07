@@ -155,5 +155,30 @@ namespace SnookerTournamentAPI.UnitTests
             // Assert
             Assert.Equal(expectedResult, result);
         }
+
+        // | UT-015 | KRAV-06 | Retrieve all players from an existing tournament | TournamentService.GetPlayersAsync returns a list of all tournament players |
+        [Fact]
+        public async Task GetPlayersAsync_ShouldReturnAllPlayers_WhenTournamentExists()
+        {
+            // Arrange
+            var tournamentId = 1;
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock    
+                .Setup(repo => repo.GetPlayersAsync(tournamentId))
+                .ReturnsAsync(new List<Player> { new Player { Id = 1 }, new Player { Id = 2 } });
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                new Mock<IPlayerRepository>().Object);
+
+            // Act
+            var result = await tournamentService.GetPlayersAsync(tournamentId);
+
+            // Assert
+            Assert.Equal(2, result.Count);
+            Assert.Contains(result, player => player.Id == 1);
+            Assert.Contains(result, player => player.Id == 2);
+        }
     }
 }
