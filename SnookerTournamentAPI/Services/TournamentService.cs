@@ -99,11 +99,12 @@ namespace SnookerTournamentAPI.Services
         {
             // TODO KRAV-07:
             // Kontrollera minst 8 deltagare och jämnt antal.
-            //var playerCount = players.Count;
-            //if (playerCount < 8 || playerCount % 2 != 0)
-            //{
-            //    throw new InvalidOperationException("Not enough players or odd number of players for draw.");
-            //}
+            var playerCount = players.Count;
+
+            if (playerCount < 8 || playerCount % 2 != 0)
+            {
+                throw new InvalidOperationException("Not enough players or odd number of players for draw.");
+            }
 
             // Slumpa och para ihop spelarna.
             var random = new Random();
