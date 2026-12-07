@@ -264,6 +264,40 @@ namespace SnookerTournamentAPI.UnitTests
                 () => tournamentService.DrawMatchesAsync(tournamentId));
         }
 
+        // | UT-022 | KRAV-07 | Each player appears in draw| Every registered player appears exactly once across all matches |
+        [Fact]
+        public async Task DrawMatchesAsync_ShouldIncludeAllPlayersExactlyOnce_WhenTournamentHasValidPlayerCount()
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerCount = 8;
+            var players = Enumerable.Range(1, playerCount)
+                .Select(id => new Player { Id = id })
+                .ToList();
 
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetPlayersAsync(tournamentId))
+                .ReturnsAsync(players);
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                new Mock<IPlayerRepository>().Object);
+
+            // Act
+            var matches = await tournamentService.DrawMatchesAsync(tournamentId);
+
+            // Assert
+            var allPlayerIdsInMatches = matches
+                .SelectMany(m => new[] { m.Player1Id, m.Player2Id })
+                .ToList();
+
+            foreach (var player in players)
+            {
+                Assert.Equal(1, allPlayerIdsInMatches.Count(id => id == player.Id));
+            }
+
+            Assert.Equal(players.Count, allPlayerIdsInMatches.Count);
+        }
     }
 }
