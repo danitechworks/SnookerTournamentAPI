@@ -116,10 +116,42 @@ namespace SnookerTournamentAPI.UnitTests
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
                 playerRepositoryMock.Object);
+
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
             // Assert
             Assert.Equal(RegistrationResult.AlreadyRegistered, result);
+        }
+
+        //| UT-013 | KRAV-05 | A tournament with 16 players cannot be registered for when a 17th player tries to register | TournamentService.RegisterPlayerAsync returns RegistrationResult.TournamentFull |
+        [Fact]
+        public async Task RegisterPlayerAsync_ShouldReturnTournamentFull_WhenTournamentIsFull()
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerId = 42;
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+            playerRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+            // Simulate that the tournament is full
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetRegistrationCountAsync(tournamentId))
+                .ReturnsAsync(16);
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                playerRepositoryMock.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
+            // Assert
+            Assert.Equal(RegistrationResult.TournamentFull, result);
         }
     }
 }
