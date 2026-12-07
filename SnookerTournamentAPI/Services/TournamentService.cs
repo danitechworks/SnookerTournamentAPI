@@ -98,6 +98,7 @@ namespace SnookerTournamentAPI.Services
         private List<Match> CreateDraw(int tournamentId, List<Player> players)
         {
             // TODO KRAV-07:
+            // Hantera även försök till otillåten lottning.
             // Kontrollera minst 8 deltagare och jämnt antal.
             var playerCount = players.Count;
 
@@ -106,7 +107,7 @@ namespace SnookerTournamentAPI.Services
                 throw new InvalidOperationException("Not enough players or odd number of players for draw.");
             }
 
-            // Slumpa och para ihop spelarna.
+            // Slumpa och para ihop spelarna.// Varje spelare får förekomma en gång.
             var random = new Random();
             var matches = new List<Match>();
             var shuffledPlayers = players.OrderBy(p => random.Next()).ToList();
@@ -123,11 +124,6 @@ namespace SnookerTournamentAPI.Services
             }
 
             return matches;
-
-            // Varje spelare får förekomma en gång.
-            // Hantera även försök till otillåten lottning.
-
-            
         }
     }
 }

@@ -114,5 +114,53 @@ namespace SnookerTournamentAPI.IntegrationTests
             Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
         }
 
+        // | IT-010 | KRAV-07 | Attempt a draw with 6, 7, or 9 registered players | POST /api/tournaments/{tournamentId}/draw returns HTTP 400 Bad Request for each invalid participant count |
+        [Theory]
+        [InlineData(6)]
+        [InlineData(7)]
+        [InlineData(9)]
+        public async Task DrawWithInvalidPlayerCount_ShouldReturnBadRequest(int playerCount)
+        {
+            // Arrange
+            await _factory.ResetDatabaseAsync();
+            var client = _factory.CreateClient();
+
+            var tournament = new Tournament
+            {
+                Name = "Test Tournament",
+            };
+
+            using var scope = _factory.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            dbContext.Tournaments.Add(tournament);
+            await dbContext.SaveChangesAsync();
+
+            for (int i = 0; i < playerCount; i++)
+            {
+                var player = new Player
+                {
+                    FirstName = $"Player{i + 1}",
+                    LastName = "Test",
+                    Email = $"player{i + 1}@test.com"
+                };
+                dbContext.Players.Add(player);
+                await dbContext.SaveChangesAsync();
+
+                var registration = new TournamentRegistration
+                {
+                    TournamentId = tournament.Id,
+                    PlayerId = player.Id
+                };
+                
+                dbContext.TournamentRegistrations.Add(registration);
+            }
+            await dbContext.SaveChangesAsync();
+
+            // Act
+            var postResponse = await client.PostAsync($"/api/tournaments/{tournament.Id}/draw", null);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.BadRequest, postResponse.StatusCode);
+        }
     }
 }
