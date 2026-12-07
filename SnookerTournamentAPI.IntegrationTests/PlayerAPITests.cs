@@ -1,8 +1,5 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Win32;
-using SnookerTournamentAPI.DTOs;
+﻿using SnookerTournamentAPI.DTOs;
 using SnookerTournamentAPI.Models;
-using System.ComponentModel;
 using System.Net;
 using System.Net.Http.Json;
 
