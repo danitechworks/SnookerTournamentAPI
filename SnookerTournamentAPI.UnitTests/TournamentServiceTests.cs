@@ -180,5 +180,27 @@ namespace SnookerTournamentAPI.UnitTests
             Assert.Contains(result, player => player.Id == 1);
             Assert.Contains(result, player => player.Id == 2);
         }
+
+        // | UT-016 | KRAV-06 | Retrieve all players from a nonexistent tournament | TournamentService.GetPlayersAsync throws KeyNotFoundException |
+        [Fact]
+        public async Task GetPlayersAsync_ShouldThrowKeyNotFoundException_WhenTournamentDoesNotExist()
+        {
+            // Arrange
+            var tournamentId = 1;
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync((Tournament?)null);
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                new Mock<IPlayerRepository>().Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<KeyNotFoundException>(
+                () => tournamentService.GetPlayersAsync(tournamentId));
+
+        }
     }
 }

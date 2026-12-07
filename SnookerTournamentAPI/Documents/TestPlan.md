@@ -81,7 +81,7 @@ Integration tests will use a separate test database, SQLite in-memory, which is 
 | UT-013 | KRAV-05 | A tournament with 16 players cannot be registered for when a 17th player tries to register | TournamentService.RegisterPlayerAsync returns RegistrationResult.TournamentFull |
 | UT-014 | KRAV-05 | A tournament with 15 players allows a 16th player to register | TournamentService.RegisterPlayerAsync returns RegistrationResult.Success |
 | UT-015 | KRAV-06 | Retrieve all players from an existing tournament | TournamentService.GetPlayersAsync returns a list of all tournament players |
-| UT-016 | KRAV-06 | Retrieve all players from a nonexistent tournament | TournamentService.GetPlayersAsync returns TournamentNotFound |
+| UT-016 | KRAV-06 | Retrieve all players from a nonexistent tournament | TournamentService.GetPlayersAsync throws KeyNotFoundException |
 | UT-017 | KRAV-07 | Draw with 8 registered players | TournamentService.DrawMatchesAsync returns 4 matches |
 | UT-018 | KRAV-07 | Draw with 16 registered players | TournamentService.DrawMatchesAsync returns 8 matches |
 | UT-019 | KRAV-07 | Draw with 6 registered players (too few) | TournamentService.DrawMatchesAsync throws InvalidOperationException |
