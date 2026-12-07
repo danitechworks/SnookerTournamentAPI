@@ -206,5 +206,34 @@ namespace SnookerTournamentAPI.UnitTests
                 () => tournamentService.GetPlayersAsync(tournamentId));
 
         }
+
+        // | UT-017 and UT-018 | KRAV-07 | Draw with 8 registered players | TournamentService.DrawMatchesAsync returns 4 matches and a draw with 8 players returns 4 matches |
+        [Theory]
+        [InlineData(8, 4)] // UT-017
+        [InlineData(16, 8)] // UT-018
+        public async Task DrawMatchesAsync_ShouldReturnExpectedNumberOfMatches_WhenTournamentHasSpecifiedNumberOfPlayers(int playerCount, int expectedMatchCount)
+        {
+            // Arrange
+            var tournamentId = 1;
+
+            var players = Enumerable.Range(1, playerCount)
+                .Select(id => new Player { Id = id })
+                .ToList();
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetPlayersAsync(tournamentId))
+                .ReturnsAsync(players);
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                new Mock<IPlayerRepository>().Object);
+
+            // Act
+            var result = await tournamentService.DrawMatchesAsync(tournamentId);
+
+            // Assert
+            Assert.Equal(expectedMatchCount, result.Count);
+        }
     }
 }
