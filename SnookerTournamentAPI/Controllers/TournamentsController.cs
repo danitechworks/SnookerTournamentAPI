@@ -68,10 +68,16 @@ namespace SnookerTournamentAPI.Controllers
         [HttpGet("{id}/players")]
         public async Task<IActionResult> GetPlayers(int id)
         {
-            var players =
-                await _tournamentService.GetPlayersAsync(id);
-
-            return Ok(players);
+            // KRAV-06: GetPlayersAsync throws KeyNotFoundException when tournamentId does not exist.
+            try
+            {
+                var players = await _tournamentService.GetPlayersAsync(id);
+                return Ok(players);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
         }
 
         // POST api/tournaments/1/draw
