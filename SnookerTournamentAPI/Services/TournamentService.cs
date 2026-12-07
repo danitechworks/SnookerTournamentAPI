@@ -126,7 +126,7 @@ namespace SnookerTournamentAPI.Services
             // Varje spelare får förekomma en gång.
             // Hantera även försök till otillåten lottning.
 
-            throw new NotImplementedException();
+            
         }
     }
 }

@@ -235,5 +235,35 @@ namespace SnookerTournamentAPI.UnitTests
             // Assert
             Assert.Equal(expectedMatchCount, result.Count);
         }
+
+        // | UT-019–UT-021 | KRAV-07 | A draw requires at least 8 players and an even count. Reject 6 (too few), 7 (too few and odd), and 9 (odd). | TournamentService.DrawMatchesAsync throws InvalidOperationException |
+        [Theory]
+        [InlineData(6)]
+        [InlineData(7)]
+        [InlineData(9)]
+        public async Task DrawMatchesAsync_ShouldThrowInvalidOperationException_WhenTournamentHasInvalidPlayerCount(int playerCount)
+        {
+            // Arrange
+            var tournamentId = 1;
+
+            var players = Enumerable.Range(1, playerCount)
+                .Select(id => new Player { Id = id })
+                .ToList();
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetPlayersAsync(tournamentId))
+                .ReturnsAsync(players);
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                new Mock<IPlayerRepository>().Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => tournamentService.DrawMatchesAsync(tournamentId));
+        }
+
+
     }
 }
