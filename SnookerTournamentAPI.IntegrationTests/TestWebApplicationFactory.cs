@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SnookerTournamentAPI.Data;
-using Microsoft.AspNetCore.TestHost;
 
 namespace SnookerTournamentAPI.IntegrationTests
 {
