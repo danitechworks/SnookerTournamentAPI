@@ -24,7 +24,7 @@ Varje krav bedöms enligt följande:
 | KRAV-02 | Visa spelare | Godkänt | UT-006–UT-008, IT-001, IT-002 | Samtliga registrerade spelare kan hämtas och en specifik spelare kan hämtas utifrån ID. Ett obefintligt ID returnerar null i servicelagret. Integrationstesterna verifierar att API:et returnerar korrekt spelarinformation samt en tom lista när databasen saknar spelare. |
 | KRAV-03 | Anmälan till turnering | Godkänt | UT-009–UT-011, IT-004–IT-005 | Samtliga enhets- och integrationstester är godkända. Registrerade spelare kan anmälas till befintliga turneringar. Anmälan av oregistrerade spelare eller till obefintliga turneringar nekas. |
 | KRAV-04 | Dubbelanmälan | Godkänt | UT-012 | En spelare som redan är anmäld till samma turnering kan inte anmälas igen. |
-| KRAV-05 | Maximalt antal deltagare | Ej bedömt | UT-013–UT-014 | |
+| KRAV-05 | Maximalt antal deltagare | Godkänt | UT-013–UT-014 | En turnering med 15 anmälda spelare tillåter en 16:e anmälan. När 16 spelare redan är anmälda nekas nästa anmälan. |
 | KRAV-06 | Visa deltagare | Ej bedömt | UT-015–UT-016, IT-004 | |
 | KRAV-07 | Lottning | Ej bedömt | UT-017–UT-022 | |
 | KRAV-VG01 | Notifiering vid anmälan | Ej bedömt | UT-023–UT-025, IT-006 | |

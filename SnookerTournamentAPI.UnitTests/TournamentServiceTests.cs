@@ -116,10 +116,44 @@ namespace SnookerTournamentAPI.UnitTests
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
                 playerRepositoryMock.Object);
+
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
             // Assert
             Assert.Equal(RegistrationResult.AlreadyRegistered, result);
+        }
+
+        //| UT-013 and UT-014 | KRAV-05 | A tournament with 16 players cannot be registered for when a 17th player tries to register, allows registration when 15 players are registered | TournamentService.RegisterPlayerAsync returns RegistrationResult.TournamentFull (16 players) or RegistrationResult.Success (15 players) |
+        [Theory]
+        [InlineData(16, RegistrationResult.TournamentFull)] // UT-013
+        [InlineData(15, RegistrationResult.Success)]        // UT-014
+        public async Task RegisterPlayerAsync_ShouldRespectTournamentCapacity(int registrationCount, RegistrationResult expectedResult)
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerId = 42;
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+            playerRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+            // Simulate that the tournament is full
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetRegistrationCountAsync(tournamentId))
+                .ReturnsAsync(registrationCount);
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                playerRepositoryMock.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
+            // Assert
+            Assert.Equal(expectedResult, result);
         }
     }
 }
