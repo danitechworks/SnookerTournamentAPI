@@ -63,5 +63,42 @@ namespace SnookerTournamentAPI.IntegrationTests
             Assert.Contains(registeredPlayers, p => p.Id == savedPlayer.Id);
 
         }
+
+        // | IT-005 | KRAV-03 | Attempt to register a nonexistent player for an existing tournament with no participants | POST /api/tournaments/{tournamentId}/registrations returns HTTP 404 Not Found, and GET /api/tournaments/{tournamentId}/players returns an empty list |
+
+        [Fact]
+        public async Task RegisterNonexistentPlayerForTournament_ShouldReturnNotFound_WhenRetrievedByTournamentId()
+        {
+            // Arrange
+            await _factory.ResetDatabaseAsync();
+            var client = _factory.CreateClient();
+            var playerId = 999;
+
+            var tournament = new Tournament
+            {
+                Name = "Test Tournament",
+            };
+
+            using var scope = _factory.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            dbContext.Tournaments.Add(tournament);
+            await dbContext.SaveChangesAsync();
+
+            // Act
+            var postResponse = await client.PostAsJsonAsync($"/api/tournaments/{tournament.Id}/registrations", playerId);
+
+            var getResponse = await client.GetAsync($"/api/tournaments/{tournament.Id}/players");
+            var registeredPlayers = await getResponse.Content.ReadFromJsonAsync<List<Player>>();
+
+            // Assert
+            // non existent player not found 
+            Assert.Equal(HttpStatusCode.NotFound, postResponse.StatusCode);
+
+
+            // tournament has no registered players
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+            Assert.NotNull(registeredPlayers);
+            Assert.Empty(registeredPlayers);
+        }
     }
 }
