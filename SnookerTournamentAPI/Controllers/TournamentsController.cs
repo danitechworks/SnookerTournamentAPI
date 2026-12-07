@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Services;
 
 namespace SnookerTournamentAPI.Controllers
@@ -84,11 +85,17 @@ namespace SnookerTournamentAPI.Controllers
         [HttpPost("{id}/draw")]
         public async Task<IActionResult> DrawMatches(int id)
         {
-            var matches =
-                await _tournamentService.DrawMatchesAsync(id);
+            try
+            {
+                var matches = await _tournamentService.DrawMatchesAsync(id);
+                return Ok(matches);
+            }
 
-            // här har vi ett serverfel tills DrawMatchesAsync implementerats.
-            return Ok(matches);
+            // KRAV-07: DrawMatchesAsync throws InvalidOperationException when there are not enough players or an odd number of players.
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }                                    
         }
     }
 }
