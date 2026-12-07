@@ -99,5 +99,21 @@ namespace SnookerTournamentAPI.IntegrationTests
             Assert.NotNull(registeredPlayers);
             Assert.Empty(registeredPlayers);
         }
+
+        // | IT-009 | KRAV-06 | Retrieve participants for a nonexistent tournament | GET /api/tournaments/{tournamentId}/players returns HTTP 404 Not Found |
+        [Fact]
+        public async Task GetPlayersForNonexistentTournament_ShouldReturnNotFound()
+        {
+            // Arrange
+            await _factory.ResetDatabaseAsync();
+            var client = _factory.CreateClient();
+
+            // Act
+            var getResponse = await client.GetAsync("/api/tournaments/999/players");
+
+            // Assert
+            Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+        }
+
     }
 }
