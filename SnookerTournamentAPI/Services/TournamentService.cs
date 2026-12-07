@@ -70,6 +70,14 @@ namespace SnookerTournamentAPI.Services
 
         public async Task<List<Player>> GetPlayersAsync(int tournamentId)
         {
+            // TODO KRAV-06: GetPlayersAsync throws KeyNotFoundException when tournamentId does not exist. 
+            var tournament = await _tournamentRepository.GetByIdAsync(tournamentId);
+
+            if (tournament is null)
+            {
+                throw new KeyNotFoundException("Tournament not found");
+            }
+
             return await _tournamentRepository.GetPlayersAsync(tournamentId);
         }
 

@@ -164,6 +164,10 @@ namespace SnookerTournamentAPI.UnitTests
             var tournamentId = 1;
 
             var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
             tournamentRepositoryMock    
                 .Setup(repo => repo.GetPlayersAsync(tournamentId))
                 .ReturnsAsync(new List<Player> { new Player { Id = 1 }, new Player { Id = 2 } });
