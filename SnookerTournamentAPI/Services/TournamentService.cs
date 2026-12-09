@@ -64,8 +64,8 @@ namespace SnookerTournamentAPI.Services
 
             await _tournamentRepository.AddRegistrationAsync(registration);
 
-            // KRAV VG-01 add notification logic here
-            // _notificationService.SendRegistrationConfirmationAsync(player);
+            // KRAV VG-01 add notification logic 
+            await _notificationService.SendRegistrationConfirmationAsync(player);
 
             return RegistrationResult.Success;
         }
