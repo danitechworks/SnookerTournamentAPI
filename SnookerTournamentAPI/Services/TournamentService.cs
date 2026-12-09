@@ -7,12 +7,14 @@ namespace SnookerTournamentAPI.Services
     {
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
+        private readonly INotificationService _notificationService;
 
         public TournamentService(ITournamentRepository tournamentRepository,
-        IPlayerRepository playerRepository)
+        IPlayerRepository playerRepository, INotificationService notificationService)
         {
             _tournamentRepository = tournamentRepository;
             _playerRepository = playerRepository;
+            _notificationService = notificationService;
         }
 
         public async Task<List<Tournament>> GetAllAsync()

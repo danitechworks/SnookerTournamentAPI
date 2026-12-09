@@ -27,7 +27,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -56,7 +57,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -85,7 +87,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -115,7 +118,8 @@ namespace SnookerTournamentAPI.UnitTests
                 .ReturnsAsync(true);
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -147,7 +151,8 @@ namespace SnookerTournamentAPI.UnitTests
                 .ReturnsAsync(registrationCount);
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -174,7 +179,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.GetPlayersAsync(tournamentId);
@@ -199,7 +205,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act & Assert
             await Assert.ThrowsAsync<KeyNotFoundException>(
@@ -227,7 +234,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.DrawMatchesAsync(tournamentId);
@@ -257,7 +265,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act & Assert
             await Assert.ThrowsAsync<InvalidOperationException>(
@@ -282,7 +291,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var matches = await tournamentService.DrawMatchesAsync(tournamentId);
