@@ -384,5 +384,43 @@ namespace SnookerTournamentAPI.UnitTests
                 service => service.SendRegistrationConfirmationAsync(It.IsAny<Player>()),
                 Times.Never());
         }
+
+        // | UT-025 | KRAV-VG01 | Confirmation is not sent when a player attempts to register for a tournament with 16 registered players | INotificationService.SendRegistrationConfirmationAsync is never called |
+        [Fact]  
+        public async Task RegisterPlayerAsync_ShouldNotSendConfirmation_WhenTournamentIsFull()
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerId = 42;
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetRegistrationCountAsync(tournamentId))
+                .ReturnsAsync(16);
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+            playerRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+
+            var notificationServiceMock = new Mock<INotificationService>();
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                playerRepositoryMock.Object,
+                notificationServiceMock.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
+            // Assert
+            Assert.Equal(RegistrationResult.TournamentFull, result);
+            notificationServiceMock.Verify(
+                service => service.SendRegistrationConfirmationAsync(It.IsAny<Player>()),
+                Times.Never());
+        }
     }
 }
