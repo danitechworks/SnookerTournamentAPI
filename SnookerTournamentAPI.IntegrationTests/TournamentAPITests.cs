@@ -162,5 +162,7 @@ namespace SnookerTournamentAPI.IntegrationTests
             // Assert
             Assert.Equal(HttpStatusCode.BadRequest, postResponse.StatusCode);
         }
+
+        // | IT-006 | KRAV-VG01 | Successfully register a player through the API with a recording test notifier | POST /api/tournaments/{tournamentId}/registrations returns HTTP 200 OK, and the test notifier records exactly one confirmation for the registered player |
     }
 }

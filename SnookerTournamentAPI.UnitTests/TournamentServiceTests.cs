@@ -309,5 +309,41 @@ namespace SnookerTournamentAPI.UnitTests
 
             Assert.Equal(players.Count, allPlayerIdsInMatches.Count);
         }
+
+        // | UT-023 | KRAV-VG01 | Confirmation is sent when a player registers for a tournament | INotificationService.SendRegistrationConfirmationAsync is called exactly once with the registered player |
+
+        [Fact]
+        public async Task RegisterPlayerAsync_ShouldSendConfirmation_WhenPlayerRegistersForTournament()
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerId = 42;
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+            playerRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+
+            var notificationServiceMock = new Mock<INotificationService>();
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                playerRepositoryMock.Object,
+                notificationServiceMock.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
+            // Assert
+            Assert.Equal(RegistrationResult.Success, result);
+            notificationServiceMock.Verify(
+                service => service.SendRegistrationConfirmationAsync(It.Is<Player>(p => p.Id == playerId)),
+                Times.Once);
+        }
     }
 }
