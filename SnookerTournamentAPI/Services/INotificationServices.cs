@@ -1,4 +1,5 @@
 ﻿using SnookerTournamentAPI.Models;
+using SnookerTournamentAPI.Services;
 
 namespace SnookerTournamentAPI.Services;
 

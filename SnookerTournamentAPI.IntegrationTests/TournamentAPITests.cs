@@ -164,5 +164,44 @@ namespace SnookerTournamentAPI.IntegrationTests
         }
 
         // | IT-006 | KRAV-VG01 | Successfully register a player through the API with a recording test notifier | POST /api/tournaments/{tournamentId}/registrations returns HTTP 200 OK, and the test notifier records exactly one confirmation for the registered player |
+        [Fact]
+        public async Task RegisterPlayerAsync_ShouldSendConfirmation_WhenPlayerIsSuccessfullyRegistered()
+        {
+            // Arrange
+            await _factory.ResetDatabaseAsync();
+            var client = _factory.CreateClient();
+
+            var tournament = new Tournament
+            {
+                Name = "Test Tournament",
+            };
+
+            using var scope = _factory.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            dbContext.Tournaments.Add(tournament);
+            await dbContext.SaveChangesAsync();
+
+            var player = new Player
+            {
+                FirstName = "Test",
+                LastName = "Player",
+                Email = "test.player@example.com"
+            };
+            dbContext.Players.Add(player);
+            await dbContext.SaveChangesAsync();
+
+            // Use the recorder registered with the test API and clear any calls from earlier tests.
+            var notifier = _factory.Notifier;
+            notifier.ConfirmedPlayerIds.Clear();
+
+            // Act
+            var postResponse = await client.PostAsJsonAsync(
+                $"/api/tournaments/{tournament.Id}/registrations",
+                player.Id);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.OK, postResponse.StatusCode);
+            Assert.Equal(player.Id, Assert.Single(notifier.ConfirmedPlayerIds));
+        }
     }
 }
