@@ -88,9 +88,9 @@ Integration tests will use a separate test database, SQLite in-memory, which is 
 | UT-020 | KRAV-07 | Draw with 7 registered players (too few and odd) | TournamentService.DrawMatchesAsync throws InvalidOperationException |
 | UT-021 | KRAV-07 | Draw with 9 registered players (odd)| TournamentService.DrawMatchesAsync throws InvalidOperationException |
 | UT-022 | KRAV-07 | Each player appears in draw| Every registered player appears exactly once across all matches |
-| UT-023 | KRAV-VG01 | 	Successfully register a player for a tournament | INotificationService.SendRegistrationConfirmationAsync is called exactly once with the registered player |
-| UT-024 | KRAV-VG01 | Attempt to register a player who is already registered for the same tournament | INotificationService.SendRegistrationConfirmationAsync is never called |
-| UT-025 | KRAV-VG01 | Attempt to register a new player for a tournament with 16 registered players | INotificationService.SendRegistrationConfirmationAsync is never called |
+| UT-023 | KRAV-VG01 | 	Confirmation is sent when a player registers for a tournament | INotificationService.SendRegistrationConfirmationAsync is called exactly once with the registered player |
+| UT-024 | KRAV-VG01 | Confirmation is not sent when a player is already registered for the same tournament | INotificationService.SendRegistrationConfirmationAsync is never called |
+| UT-025 | KRAV-VG01 | Confirmation is not sent when a player attempts to register for a tournament with 16 registered players | INotificationService.SendRegistrationConfirmationAsync is never called |
 
 
 ### Integration Test Cases
