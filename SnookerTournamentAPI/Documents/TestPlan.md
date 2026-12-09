@@ -46,7 +46,7 @@ Red–Green–Refactor will be applied when implementing new business rules. Fir
 
 ## 4. Test Environment
 
-Integration tests will use a separate test database, SQLite in-memory, which is created and destroyed for each test run. The test database is isolated from the production database, SnookerMatchDb, to ensure that tests do not affect production data.
+Integration tests use a SQLite in-memory database. TestWebApplicationFactory keeps the database connection open for the lifetime of the test class and closes it when the class finishes. The database is cleared before each test, so every test starts with its own data. The application’s SQL Server database (SnookerMatchDb) is separate from the test environment.
 
 | Component | Tool / Technology |
 |---|---|
@@ -99,14 +99,24 @@ Integration tests will use a separate test database, SQLite in-memory, which is 
 |---|---|---|---|
 | IT-001 | KRAV-02 | Retrieve all players when the test database contains no players | GET /api/players returns HTTP 200 OK with an empty JSON array (`[]`). |
 | IT-002 | KRAV-02 | Retrieve a specific player by ID when the test database contains two players | GET /api/players/{id} returns HTTP 200 OK with correct player and ID |
-| IT-003 | KRAV-01 | Register a new player through the API and retrieve the saved player | GET /api/players{id} returns HTTP 200 OK with the submitted first name, last name, and email |
+| IT-003 | KRAV-01 | Register a new player through the API and retrieve the saved player | GET /api/players/{id} returns HTTP 200 OK with the submitted first name, last name, and email, , and the GET returns 200 OK with the submitted details. |
 | IT-004 | KRAV-03, KRAV-06 | Register an existing player for a tournament and retrieve its participants | POST /api/tournaments/{tournamentId}/registrations succeeds, and GET /api/tournaments/{tournamentId}/players returns HTTP 200 OK with the registered player in the participant list |
 | IT-005 | KRAV-03 | Attempt to register a nonexistent player for an existing tournament with no participants | POST /api/tournaments/{tournamentId}/registrations returns HTTP 404 Not Found, and GET /api/tournaments/{tournamentId}/players returns an empty list |
-| IT-006 | KRAV-VG01 | 	Successfully register a player through the API with a recording test notifier | The registration request succeeds, and the test notifier records exactly one confirmation for the registered player |
+| IT-006 | KRAV-VG01 | Successfully register a player through the API with a recording test notifier | POST /api/tournaments/{tournamentId}/registrations returns HTTP 200 OK, and the test notifier records exactly one confirmation for the registered player |
 | IT-007 | KRAV-01 | Register a new player with a client-supplied ID | POST /api/players returns HTTP 201 Created with a database-generated ID instead of the client-supplied ID. |
 | IT-008 | KRAV-01 | Attempt to register a new player without a first name, last name, or email (one missing field per request) | POST /api/players returns HTTP 400 Bad Request |
 | IT-009 | KRAV-06 | Retrieve participants for a nonexistent tournament | GET /api/tournaments/{tournamentId}/players returns HTTP 404 Not Found |
 | IT-010 | KRAV-07 | Attempt a draw with 6, 7, or 9 registered players | POST /api/tournaments/{tournamentId}/draw returns HTTP 400 Bad Request for each invalid participant count |
+
+### VG Test Analysis – Registration Confirmations (KRAV-VG01)
+
+UT-023 verifies that a successful tournament registration requests exactly one confirmation for the registered player. UT-024 and UT-025 verify that no confirmation is requested when a registration is rejected because the player is already registered or the tournament is full.
+
+The unit tests use Moq to replace INotificationService. This isolates the decision made by TournamentService and lets the tests check how often the notifier was called and which player it received.
+
+IT-006 sends a registration request through the API using WebApplicationFactory and an isolated SQLite in-memory database. The test checks that the API returns HTTP 200 OK and that a recording notifier receives exactly one confirmation for the registered player. This verifies that the HTTP endpoint, registration service, database, and notification call work together.
+
+The application’s notification service logs the confirmation. The integration test replaces it with a recorder that stores the player ID in memory, so the test can verify the confirmation without sending a real message.
 
 ## 6. Test Data
 - Unit tests create their own objects in the Arrange step. Helper methods are used to create lists of players. No database is used.

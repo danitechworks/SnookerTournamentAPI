@@ -7,12 +7,14 @@ namespace SnookerTournamentAPI.Services
     {
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
+        private readonly INotificationService _notificationService;
 
         public TournamentService(ITournamentRepository tournamentRepository,
-        IPlayerRepository playerRepository)
+        IPlayerRepository playerRepository, INotificationService notificationService)
         {
             _tournamentRepository = tournamentRepository;
             _playerRepository = playerRepository;
+            _notificationService = notificationService;
         }
 
         public async Task<List<Tournament>> GetAllAsync()
@@ -62,8 +64,8 @@ namespace SnookerTournamentAPI.Services
 
             await _tournamentRepository.AddRegistrationAsync(registration);
 
-            // KRAV VG-01 add notification logic here
-            // _notificationService.SendRegistrationConfirmationAsync(player);
+            // KRAV VG-01 add notification logic 
+            await _notificationService.SendRegistrationConfirmationAsync(player);
 
             return RegistrationResult.Success;
         }

@@ -1,16 +1,18 @@
-﻿using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SnookerTournamentAPI.Data;
+using SnookerTournamentAPI.Services;
 
 namespace SnookerTournamentAPI.IntegrationTests
 {
     public class TestWebApplicationFactory : WebApplicationFactory<Program>
     {
         private readonly SqliteConnection _connection = new("Data Source=:memory:");
+        public RecordingNotificationService Notifier { get; } = new();
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -25,6 +27,10 @@ namespace SnookerTournamentAPI.IntegrationTests
 
                 services.AddDbContext<ApplicationDbContext>(options =>
                     options.UseSqlite(_connection));
+
+                // Replace the INotificationService with the RecordingNotificationService for testing
+                services.RemoveAll<INotificationService>();
+                services.AddSingleton<INotificationService>(Notifier);
             });
         }
 

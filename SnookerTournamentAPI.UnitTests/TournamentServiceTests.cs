@@ -27,7 +27,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -56,7 +57,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -85,7 +87,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -115,7 +118,8 @@ namespace SnookerTournamentAPI.UnitTests
                 .ReturnsAsync(true);
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -147,7 +151,8 @@ namespace SnookerTournamentAPI.UnitTests
                 .ReturnsAsync(registrationCount);
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                playerRepositoryMock.Object);
+                playerRepositoryMock.Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
@@ -174,7 +179,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.GetPlayersAsync(tournamentId);
@@ -199,7 +205,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act & Assert
             await Assert.ThrowsAsync<KeyNotFoundException>(
@@ -227,7 +234,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var result = await tournamentService.DrawMatchesAsync(tournamentId);
@@ -257,7 +265,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act & Assert
             await Assert.ThrowsAsync<InvalidOperationException>(
@@ -282,7 +291,8 @@ namespace SnookerTournamentAPI.UnitTests
 
             var tournamentService = new TournamentService(
                 tournamentRepositoryMock.Object,
-                new Mock<IPlayerRepository>().Object);
+                new Mock<IPlayerRepository>().Object,
+                new Mock<INotificationService>().Object);
 
             // Act
             var matches = await tournamentService.DrawMatchesAsync(tournamentId);
@@ -298,6 +308,119 @@ namespace SnookerTournamentAPI.UnitTests
             }
 
             Assert.Equal(players.Count, allPlayerIdsInMatches.Count);
+        }
+
+        // | UT-023 | KRAV-VG01 | Confirmation is sent when a player registers for a tournament | INotificationService.SendRegistrationConfirmationAsync is called exactly once with the registered player |
+
+        [Fact]
+        public async Task RegisterPlayerAsync_ShouldSendConfirmation_WhenPlayerRegistersForTournament()
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerId = 42;
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+            playerRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+
+            var notificationServiceMock = new Mock<INotificationService>();
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                playerRepositoryMock.Object,
+                notificationServiceMock.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
+            // Assert
+            Assert.Equal(RegistrationResult.Success, result);
+            notificationServiceMock.Verify(
+                service => service.SendRegistrationConfirmationAsync(It.Is<Player>(p => p.Id == playerId)),
+                Times.Once);
+        }
+
+        // | UT-024 | KRAV-VG01 | Confirmation is not sent when a player is already registered for the same tournament | INotificationService.SendRegistrationConfirmationAsync is never called |
+        [Fact]
+        public async Task RegisterPlayerAsync_ShouldNotSendConfirmation_WhenPlayerIsAlreadyRegisteredForTournament()
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerId = 42;
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+
+            tournamentRepositoryMock
+                .Setup(repo => repo.IsPlayerRegisteredAsync(tournamentId, playerId))
+                .ReturnsAsync(true);
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+            playerRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+
+            var notificationServiceMock = new Mock<INotificationService>();
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                playerRepositoryMock.Object,
+                notificationServiceMock.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
+            // Assert
+            Assert.Equal(RegistrationResult.AlreadyRegistered, result);
+            notificationServiceMock.Verify(
+                service => service.SendRegistrationConfirmationAsync(It.IsAny<Player>()),
+                Times.Never());
+        }
+
+        // | UT-025 | KRAV-VG01 | Confirmation is not sent when a player attempts to register for a tournament with 16 registered players | INotificationService.SendRegistrationConfirmationAsync is never called |
+        [Fact]  
+        public async Task RegisterPlayerAsync_ShouldNotSendConfirmation_WhenTournamentIsFull()
+        {
+            // Arrange
+            var tournamentId = 1;
+            var playerId = 42;
+
+            var tournamentRepositoryMock = new Mock<ITournamentRepository>();
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+            tournamentRepositoryMock
+                .Setup(repo => repo.GetRegistrationCountAsync(tournamentId))
+                .ReturnsAsync(16);
+
+            var playerRepositoryMock = new Mock<IPlayerRepository>();
+            playerRepositoryMock
+                .Setup(repo => repo.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+
+            var notificationServiceMock = new Mock<INotificationService>();
+
+            var tournamentService = new TournamentService(
+                tournamentRepositoryMock.Object,
+                playerRepositoryMock.Object,
+                notificationServiceMock.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(tournamentId, playerId);
+
+            // Assert
+            Assert.Equal(RegistrationResult.TournamentFull, result);
+            notificationServiceMock.Verify(
+                service => service.SendRegistrationConfirmationAsync(It.IsAny<Player>()),
+                Times.Never());
         }
     }
 }

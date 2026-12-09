@@ -25,6 +25,7 @@ namespace SnookerTournamentAPI
             // Services
             builder.Services.AddScoped<IPlayerService, PlayerService>();
             builder.Services.AddScoped<ITournamentService, TournamentService>();
+            builder.Services.AddScoped<INotificationService, NotificationService>();
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
