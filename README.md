@@ -10,10 +10,6 @@ Projektet bygger på ett tillhandahållet startprojekt där befintlig funktional
 
 - .NET 8 / ASP.NET Core Web API
 - Entity Framework Core med SQL Server
-- Code First och migrations
-- Dependency Injection (DI)
-- Controllers, services och repositories
-- DTO (Data Transfer Object)
 - Swagger för manuell API-testning
 - xUnit för automatiserad testning
 - Moq för isolering av beroenden
@@ -76,8 +72,6 @@ Grunddata används för manuell testning i Swagger. Automatiserade tester använ
 | POST | `/api/tournaments/{id}/registrations` | Anmäl en spelare till turneringen |
 | GET | `/api/tournaments/{id}/players` | Hämta turneringens deltagare |
 | POST | `/api/tournaments/{id}/draw` | Lotta deltagare till matcher |
-
-Vid anmälan tar `POST /api/tournaments/{id}/registrations` emot ett **heltal** (`playerId`) som JSON i request body, till exempel `1` – inte ett objekt som `{ "playerId": 1 }`.
 
 ## Krav och funktionalitet
 
