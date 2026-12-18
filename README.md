@@ -1,90 +1,64 @@
 # Snooker Tournament API
 
-Startprojekt för den individuella examinationen i **Testdriven utveckling (TDD)** – Systemutvecklare .NET, Systementor AB.
+An ASP.NET Core Web API for managing snooker players, tournament registrations, and match draws. This project was developed for the individual Test-Driven Development assignment at Systementor.
 
-Projektet är ett **ASP.NET Core Web API** för att hantera spelare, snookerturneringar och tävlingsanmälningar. En del funktionalitet är redan implementerad. Andra affärsregler är avsiktligt ofärdiga och ska utvecklas och testas utifrån den separata inlämningsuppgiften.
+## Prerequisites
 
-## Tekniker
+- .NET 8 SDK
+- A local SQL Server instance reachable at `localhost`
+- A Windows account with permission to connect to SQL Server and create the application database
 
-- .NET 8 / ASP.NET Core Web API
-- Entity Framework Core med SQL Server
-- Code First och migrations
-- Dependency Injection (DI)
-- Controllers, services och repositories
-- Swagger för manuell API-testning
+The automated tests use their own test data and can run without SQL Server.
 
-## Förutsättningar
+## Run the API
 
-- .NET 8 SDK och exempelvis Visual Studio
-- En lokalt installerad och startad **SQL Server** som kan nås via `localhost`
-- Behörighet att skapa databasen med Windows-autentisering
+Clone the repository and run these commands from a terminal:
 
-## Kom igång
+```powershell
+git clone https://github.com/danitechworks/SnookerTournamentAPI.git
+cd SnookerTournamentAPI
+dotnet run --project SnookerTournamentAPI/SnookerTournamentAPI.csproj --launch-profile http
+```
 
-1. Klona repositoryt:
+Open [Swagger UI](http://localhost:5233/swagger) to try the endpoints.
 
-   ```bash
-   git clone https://github.com/robertjohansson-sys/SnookerTournamentAPI.git
-   ```
+The API uses the following default connection string in [appsettings.json](SnookerTournamentAPI/appsettings.json):
 
-2. Öppna `SnookerTournamentAPI.slnx` i Visual Studio.
-3. Kontrollera anslutningssträngen i `SnookerTournamentAPI/appsettings.json`:
+```text
+Server=localhost;Database=SnookerMatchDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True
+```
 
-   ```text
-   Server=localhost;Database=SnookerMatchDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True
-   ```
+On startup, Entity Framework Core applies the SQL Server migrations and creates the database if needed. The application adds sample players and the **Karlstad Snooker Open** tournament when the relevant tables are empty. The sample players are available for manual testing in Swagger and can be registered for the tournament there.
 
-4. Starta **SnookerTournamentAPI** med utvecklingsprofilen `http` eller `https`.
-5. Öppna Swagger. Med `http`-profilen är adressen normalt:
+## API endpoints
 
-   **http://localhost:5233/swagger**
-
-Vid uppstart använder `DataInitializer` Entity Framework Cores `MigrateAsync()` för att applicera befintliga migrations och skapa databasen om den saknas. Därefter läggs grunddata in om respektive tabell är tom. Det behövs därför normalt inte något manuellt `Update-Database` för det medföljande databasschemat.
-
-**Obs:** SQL Server måste vara installerad, igång och tillgänglig. Om din instans inte heter `localhost` behöver anslutningssträngen anpassas.
-
-## Grunddata
-
-Vid första uppstart skapas bland annat turneringen **Karlstad Snooker Open** och nio spelare, exempelvis Ronnie O'Sullivan, Judd Trump och Mark Selby. Spelarna är inte automatiskt anmälda till turneringen.
-
-Grunddata är till för manuell kontroll i Swagger. Automatiserade tester ska skapa och isolera sin egen testdata.
-
-## API-endpoints
-
-| Metod | Endpoint | Beskrivning |
+| Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/players` | Hämta alla spelare |
-| GET | `/api/players/{id}` | Hämta spelare med ID |
-| POST | `/api/players` | Registrera spelare |
-| GET | `/api/tournaments` | Hämta turneringar |
-| GET | `/api/tournaments/{id}` | Hämta turnering med ID |
-| POST | `/api/tournaments/{id}/registrations` | Anmäl en spelare till turneringen |
-| GET | `/api/tournaments/{id}/players` | Hämta turneringens deltagare |
-| POST | `/api/tournaments/{id}/draw` | Lotta deltagare till matcher (**inte implementerad än**) |
+| GET | `/api/players` | List players |
+| GET | `/api/players/{id}` | Retrieve a player by ID |
+| POST | `/api/players` | Create a player using a first name, last name, and email |
+| GET | `/api/tournaments` | List tournaments |
+| GET | `/api/tournaments/{id}` | Retrieve a tournament by ID |
+| POST | `/api/tournaments/{id}/registrations` | Register a player for a tournament |
+| GET | `/api/tournaments/{id}/players` | List a tournament's participants |
+| POST | `/api/tournaments/{id}/draw` | Randomly pair participants into matches |
 
-Vid anmälan tar `POST /api/tournaments/{id}/registrations` emot ett **heltal** (`playerId`) som JSON i request body, till exempel `1` – inte ett objekt som `{ "playerId": 1 }`.
+For tournament registration, put the tournament ID in the path and send the player ID as a JSON number, such as `1`. A successful registration logs a confirmation. Each tournament allows up to 16 participants. A draw requires at least eight participants and an even participant count.
 
-## Vad återstår i examinationsuppgiften?
+## Run the tests
 
-Följ den separata **inlämningsuppgiften** för fullständig kravspecifikation, G/VG-kriterier och dokumentation.
+From the repository root, run both test projects:
 
-Startprojektet innehåller medvetet ofärdiga funktioner:
+```powershell
+dotnet test SnookerTournamentAPI.UnitTests/SnookerTournamentAPI.UnitTests.csproj
+dotnet test SnookerTournamentAPI.IntegrationTests/SnookerTournamentAPI.IntegrationTests.csproj
+```
 
-- **KRAV-01:** Förhindra registrering av spelare med samma e-postadress.
-- **KRAV-04:** Förhindra att en spelare anmäls två gånger till samma turnering.
-- **KRAV-05:** Begränsa antalet deltagare till 16 per turnering.
-- **KRAV-07:** Implementera lottning och hantering av otillåtna lottningar.
+- **Unit tests** use xUnit and Moq to exercise service behavior with controlled dependencies.
+- **Integration tests** use xUnit, `WebApplicationFactory`, and `HttpClient` to exercise API endpoints against an isolated SQLite in-memory database. Each test resets the database and creates the data it needs. The notification test uses a recording notifier to verify the confirmation request.
 
-Studenterna ska även verifiera befintlig funktionalitet, skriva enhetstester och integrationstester samt dokumentera testresultat enligt inlämningsuppgiften.
+## Project documentation
 
-## Testning
-
-Enhetstester kan isolera serviceberoenden genom att mocka repositoryinterfaces, exempelvis med **Moq**.
-
-Integrationstester ska testa API:t genom HTTP-anrop och använda en **separat, isolerad testdatabas**. De får inte använda eller ändra `SnookerMatchDb`. En möjlig lösning är `WebApplicationFactory` med SQLite InMemory eller en separat SQL Server-testdatabas. Startprojektets automatiska databasinitiering behöver hanteras korrekt i testmiljön.
-
-Eventuella testprojekt skapas som en del av examinationen. Följ uppgiftens instruktioner och bedömningskriterier.
-
-## Viktigt
-
-Detta är ett **startprojekt**, inte en färdig lösning. Vissa endpoints kan returnera fel eller tillåta beteenden som strider mot kravspecifikationen. Det är avsiktligt och ska åtgärdas genom testdriven utveckling.
+- [Test plan](SnookerTournamentAPI/Documents/TestPlan.md)
+- [Acceptance assessment](SnookerTournamentAPI/Documents/AcceptanceAssessment.md)
+- [Bug report](SnookerTournamentAPI/Documents/BugReport.md)
