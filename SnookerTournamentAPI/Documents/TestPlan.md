@@ -57,7 +57,7 @@ Integration tests use a SQLite in-memory database. TestWebApplicationFactory kee
 | Integration testing framework | xUnit, WebApplicationFactory, HttpClient |
 | Application database | SQL Server |
 | Test database | SQLite in-memory |
-| Manual API testing | Swagger /Postman |
+| Manual API testing | Swagger |
 | Version control | Git |
 
 ## 5. Test Cases
